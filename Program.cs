@@ -1,4 +1,5 @@
 using ASPCoreFirstApp.Models;
+using ASPCoreFirstApp.Repositories;
 using ASPCoreFirstApp.Services;
 using Microsoft.EntityFrameworkCore;
 using MongoDB.Driver;
@@ -25,6 +26,9 @@ builder.Services.AddScoped<IMongoDatabase>(sp =>
 });
 
 // Services
+builder.Services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
+builder.Services.AddScoped<IMovieRepository, IMovieRepository>();
+builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 builder.Services.AddScoped<RentalService>();
 builder.Services.AddScoped<ReviewService>();
 
@@ -44,7 +48,7 @@ app.UseRouting();
 app.UseAuthorization();
 
 app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    "default",
+    "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();

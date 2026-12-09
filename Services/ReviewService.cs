@@ -1,33 +1,30 @@
-using MongoDB.Driver;
 using ASPCoreFirstApp.Models;
+using ASPCoreFirstApp.Repositories;
 
 namespace ASPCoreFirstApp.Services;
 
 public class ReviewService
 {
-    private readonly IMongoCollection<MovieReview> _reviews;
+    private readonly IReviewRepository _reviewRepository;
 
-    public ReviewService(IMongoDatabase database)
+    public ReviewService(IReviewRepository reviewRepository)
     {
-        _reviews = database.GetCollection<MovieReview>("Reviews");
+        _reviewRepository = reviewRepository;
     }
 
     public async Task<List<MovieReview>> GetByMovieIdAsync(int movieId)
     {
-        return await _reviews
-            .Find(r => r.MovieId == movieId)
-            .SortByDescending(r => r.CreatedAt)
-            .ToListAsync();
+        return await _reviewRepository.GetByMovieIdAsync(movieId);
     }
 
     public async Task AddReviewAsync(MovieReview review)
     {
-        await _reviews.InsertOneAsync(review);
+        review.CreatedAt = DateTime.UtcNow;
+        await _reviewRepository.AddAsync(review);
     }
 
     public async Task<double> GetAverageRatingAsync(int movieId)
     {
-        var reviews = await GetByMovieIdAsync(movieId);
-        return reviews.Count == 0 ? 0 : Math.Round(reviews.Average(r => r.Rating), 1);
+        return await _reviewRepository.GetAverageRatingAsync(movieId);
     }
 }
