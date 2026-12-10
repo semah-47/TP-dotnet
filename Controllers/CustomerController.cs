@@ -1,57 +1,33 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 using ASPCoreFirstApp.Models;
-using ASPCoreFirstApp.ViewModels;
+using ASPCoreFirstApp.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ASPCoreFirstApp.Controllers;
 
 public class CustomerController : Controller
 {
-    private readonly RentalDbContext _db;
+    private readonly IRentalService _rentalService;
 
-    public CustomerController(RentalDbContext db)
+    public CustomerController(IRentalService rentalService)
     {
-        _db = db;
+        _rentalService = rentalService;
     }
-    
+
     public async Task<IActionResult> Index()
     {
-        var queryInclude = _db.Customers
-            .AsNoTracking()
-            .Include(c => c.MembershipType)
-            .OrderBy(c => c.Name);
-
-        Console.WriteLine("=== SQL INCLUDE ===");
-        Console.WriteLine(queryInclude.ToQueryString());
-        
-        var querySelect = _db.Customers
-            .AsNoTracking()
-            .OrderBy(c => c.Name)
-            .Select(c => new CustomerListItemVM
-            {
-                Name = c.Name,
-                Email = c.Email,
-                MembershipName = c.MembershipType!.Name,
-                DiscountPercent = c.MembershipType.DiscountPercent
-            });
-
-        Console.WriteLine("=== SQL SELECT ===");
-        Console.WriteLine(querySelect.ToQueryString());
-
-        var customers = await querySelect.ToListAsync();
+        var customers = await _rentalService.GetCustomerListAsync();
         return View(customers);
     }
-    
-    public IActionResult Create()
+
+    public async Task<IActionResult> Create()
     {
-        LoadMemberships();
+        ViewBag.Memberships = await _rentalService.GetMembershipSelectListAsync();
         return View();
     }
-    
+
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Create(Customer c)
+    public async Task<IActionResult> Create(Customer c)
     {
         if (!ModelState.IsValid)
         {
@@ -60,20 +36,11 @@ public class CustomerController : Controller
                 .Select(e => e.ErrorMessage)
                 .ToList();
 
-            LoadMemberships();
+            ViewBag.Memberships = await _rentalService.GetMembershipSelectListAsync();
             return View(c);
         }
 
-        _db.Customers.Add(c);
-        _db.SaveChanges();
+        await _rentalService.CreateCustomerAsync(c);
         return RedirectToAction(nameof(Index));
-    }
-
-    private void LoadMemberships()
-    {
-        ViewBag.Memberships = _db.MembershipTypes
-            .AsNoTracking()
-            .Select(m => new SelectListItem { Text = m.Name, Value = m.Id.ToString() })
-            .ToList();
     }
 }

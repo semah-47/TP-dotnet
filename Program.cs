@@ -27,9 +27,10 @@ builder.Services.AddScoped<IMongoDatabase>(sp =>
 
 // Services
 builder.Services.AddScoped(typeof(IGenericRepository<,>), typeof(GenericRepository<,>));
-builder.Services.AddScoped<IMovieRepository, IMovieRepository>();
+builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
-builder.Services.AddScoped<RentalService>();
+builder.Services.AddScoped<IMovieService, MovieService>();
+builder.Services.AddScoped<IRentalService, RentalService>();
 builder.Services.AddScoped<ReviewService>();
 
 var app = builder.Build();
