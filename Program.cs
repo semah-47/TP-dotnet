@@ -1,6 +1,8 @@
+using ASPCoreFirstApp.Data;
 using ASPCoreFirstApp.Models;
 using ASPCoreFirstApp.Repositories;
 using ASPCoreFirstApp.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MongoDB.Driver;
 
@@ -14,6 +16,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 builder.Services.AddDbContext<RentalDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection2")));
+
+builder.Services.AddDbContext<AppIdentityDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("IdentityConnection")));
 
 // MongoDB
 builder.Services.AddSingleton<IMongoClient>(sp =>
@@ -33,6 +38,22 @@ builder.Services.AddScoped<IMovieService, MovieService>();
 builder.Services.AddScoped<IRentalService, RentalService>();
 builder.Services.AddScoped<ReviewService>();
 
+// Configuration de l'identite
+builder.Services.AddDefaultIdentity<ApplicationUser>(options => { options.SignIn.RequireConfirmedAccount = false; })
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<AppIdentityDbContext>();
+
+builder.Services.Configure<IdentityOptions>(options =>
+{
+    options.Password.RequireDigit = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireNonAlphanumeric = false;
+    options.Password.RequiredLength = 6;
+});
+
+builder.Services.AddRazorPages();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -46,10 +67,17 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(
     "default",
-    "{controller=Home}/{action=Index}/{id?}");
+    "{controller=Movie}/{action=Index}/{id?}");
 
+using (var scope = app.Services.CreateScope())
+{
+    await IdentitySeeder.SeedAsync(scope.ServiceProvider, builder.Configuration);
+}
+
+app.MapRazorPages();
 app.Run();

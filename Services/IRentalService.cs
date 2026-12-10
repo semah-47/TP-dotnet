@@ -12,4 +12,6 @@ public interface IRentalService
     Task<List<CustomerListItemVM>> GetCustomerListAsync();
     Task<List<SelectListItem>> GetMembershipSelectListAsync();
     Task CreateCustomerAsync(Customer customer);
+
+    Task<int> CreateCustomerForUserAsync(string email);
 }

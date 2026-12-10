@@ -130,4 +130,25 @@ public class RentalService : IRentalService
         await _customerRepo.AddAsync(customer);
         await _customerRepo.SaveChangesAsync();
     }
+
+    public async Task<int> CreateCustomerForUserAsync(string email)
+    {
+        var defaultMembership = await _membershipRepo.Query()
+            .AsNoTracking()
+            .OrderBy(m => m.Id)
+            .FirstOrDefaultAsync();
+
+        var customer = new Customer
+        {
+            Name = email
+                .Split('@')[0],
+            Email = email,
+            MembershipTypeId = defaultMembership?.Id ?? 1
+        };
+
+        await _customerRepo.AddAsync(customer);
+        await _customerRepo.SaveChangesAsync();
+
+        return customer.Id;
+    }
 }
