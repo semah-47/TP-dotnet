@@ -1,6 +1,7 @@
 using ASPCoreFirstApp.Models;
 using ASPCoreFirstApp.Repositories;
 using ASPCoreFirstApp.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ASPCoreFirstApp.Controllers;
@@ -16,12 +17,14 @@ public class GenreController : Controller
         _genreRepo = genreRepo;
     }
 
+    [AllowAnonymous]
     public async Task<IActionResult> Index()
     {
         var genres = await _movieService.GetAllGenresAsync();
         return View(genres);
     }
 
+    [Authorize(Roles = "Admin")]
     public IActionResult Create()
     {
         return View();
@@ -29,6 +32,7 @@ public class GenreController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create(Genre genre)
     {
         if (ModelState.IsValid)

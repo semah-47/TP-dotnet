@@ -10,10 +10,8 @@ public class Movie
     [StringLength(100, MinimumLength = 2, ErrorMessage = "Le titre doit contenir entre 2 et 100 caractères.")]
     public string Name { get; set; } = null!;
 
-    public bool IsAvailable { get; set; } = true;
+    [ConcurrencyCheck] public bool IsAvailable { get; set; } = true;
 
     public Guid? GenreId { get; set; }
     public Genre? Genre { get; set; }
-
-    public Movie() { }
 }

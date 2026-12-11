@@ -2,6 +2,7 @@ using ASPCoreFirstApp.Models;
 using ASPCoreFirstApp.Repositories;
 using ASPCoreFirstApp.Services;
 using ASPCoreFirstApp.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +29,7 @@ public class MovieController : Controller
         _customerRepo = customerRepo;
     }
 
+    [AllowAnonymous]
     public async Task<IActionResult> Index(string? sortOrder, int page = 1)
     {
         var pageSize = 3;
@@ -45,6 +47,7 @@ public class MovieController : Controller
         return View(movies);
     }
 
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create()
     {
         var genres = await _movieService.GetAllGenresAsync();
@@ -54,6 +57,7 @@ public class MovieController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create(Movie movie)
     {
         if (!ModelState.IsValid)
@@ -72,6 +76,7 @@ public class MovieController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Edit(int id)
     {
         var movie = await _movieService.GetByIdWithGenreAsync(id);
@@ -84,6 +89,7 @@ public class MovieController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Edit(int id, Movie movie)
     {
         if (id != movie.Id) return BadRequest();
@@ -104,6 +110,7 @@ public class MovieController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         var movie = await _movieService.GetByIdWithGenreAsync(id);
@@ -115,12 +122,14 @@ public class MovieController : Controller
     [HttpPost]
     [ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         await _movieService.DeleteMovieAsync(id);
         return RedirectToAction(nameof(Index));
     }
 
+    [AllowAnonymous]
     public async Task<IActionResult> Details(int id)
     {
         var movie = await _movieService.GetByIdWithGenreAsync(id);
@@ -146,15 +155,7 @@ public class MovieController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Rent(int movieId, int customerId)
-    {
-        var (success, errorMessage) = await _rentalService.RentMovieAsync(movieId, customerId);
-        if (!success) TempData["Error"] = errorMessage;
-        return RedirectToAction(nameof(Details), new { id = movieId });
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
+    [Authorize]
     public async Task<IActionResult> AddReview(int movieId, string author, int rating, string? comment, string? tags,
         bool isSpoiler, string? language)
     {

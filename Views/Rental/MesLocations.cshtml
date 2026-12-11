@@ -1,0 +1,30 @@
+@model IEnumerable<ASPCoreFirstApp.ViewModels.RentalHistoryItemVm>
+
+<h2>Mes locations</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<table class="table table-striped">
+    <thead>
+    <tr>
+        <th>Film</th>
+        <th>Date de location</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.MovieTitle</td>
+            <td>@item.RentedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+            <td>
+                <a asp-action="Details" asp-route-id="@item.RentalId" class="btn btn-sm btn-outline-primary">Détails</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

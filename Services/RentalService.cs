@@ -40,7 +40,15 @@ public class RentalService : IRentalService
 
         movie.IsAvailable = false;
         _movieRepo.Update(movie);
-        await _movieRepo.SaveChangesAsync();
+
+        try
+        {
+            await _movieRepo.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return (false, "Ce film vient tout juste d'être loué par un autre utilisateur.");
+        }
 
         try
         {
@@ -150,5 +158,25 @@ public class RentalService : IRentalService
         await _customerRepo.SaveChangesAsync();
 
         return customer.Id;
+    }
+
+    public async Task<RentalHistoryItemVm?> GetRentalDetailsAsync(int rentalId, int customerId)
+    {
+        var rental = await _rentalRepo.Query()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(r => r.Id == rentalId && r.CustomerId == customerId);
+
+        if (rental == null)
+            return null;
+
+        var movie = await _movieRepo.GetByIdAsync(rental.MovieId);
+
+        return new RentalHistoryItemVm
+        {
+            RentalId = rental.Id,
+            MovieId = rental.MovieId,
+            MovieTitle = movie?.Name ?? $"Film #{rental.MovieId}",
+            RentedAt = rental.RentedAt
+        };
     }
 }
